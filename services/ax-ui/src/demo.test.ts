@@ -60,6 +60,9 @@ test('demo transport runs full end-to-end flow and persists artifact', async () 
 
   const edges = events.map((e) => `${e.source}->${e.target}`);
   for (const requiredEdge of [
+    'ate-api-server->ax-pool',
+    'ax-pool->ate-registry',
+    'ate-registry->ax-pool',
     'atenet-egress->llm',
     'llm->atenet-egress',
     'atenet-egress->ax-pool',
@@ -69,6 +72,11 @@ test('demo transport runs full end-to-end flow and persists artifact', async () 
   ]) {
     assert.ok(edges.includes(requiredEdge), `missing return edge ${requiredEdge}`);
   }
+  const idpIdx = edges.indexOf('ate-idp-server->ate-api-server');
+  assert.equal(edges[idpIdx + 1], 'ate-api-server->ax-pool');
+  assert.equal(edges[idpIdx + 2], 'ax-pool->ate-registry');
+  assert.equal(edges[idpIdx + 3], 'ate-registry->ax-pool');
+
   const llmIdx = edges.indexOf('atenet-egress->llm');
   assert.equal(edges[llmIdx + 1], 'llm->atenet-egress');
   assert.equal(edges[llmIdx + 2], 'atenet-egress->ax-pool');

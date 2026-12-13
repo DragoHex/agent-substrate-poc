@@ -803,6 +803,24 @@ func (r *axRunner) withTask(ctx context.Context, runID, taskName, profileKey str
 			Target:    "ate-api-server",
 			Detail:    fmt.Sprintf("Issuing JWT & CA cert for %s", taskName),
 		})
+		r.emit(runID, RunEvent{
+			TaskName:  taskName,
+			AXState:   "TASK_STATE_RUNNING",
+			UIState:   "Running",
+			Component: "ax-pool",
+			Source:    "ate-api-server",
+			Target:    "ax-pool",
+			Detail:    fmt.Sprintf("Dispatching %s (%s) to atelet", taskName, profileKey),
+		})
+		r.emit(runID, RunEvent{
+			TaskName:  taskName,
+			AXState:   "TASK_STATE_RUNNING",
+			UIState:   "Running",
+			Component: "ate-registry",
+			Source:    "ax-pool",
+			Target:    "ate-registry",
+			Detail:    fmt.Sprintf("Requesting %s OCI image", profileKey),
+		})
 		created, err := axClient.CreateTask(ctx, &v1alpha1.CreateTaskRequest{
 			Task: &v1alpha1.Task{
 				Metadata: &v1alpha1.ObjectMeta{
@@ -842,7 +860,7 @@ func (r *axRunner) withTask(ctx context.Context, runID, taskName, profileKey str
 			TaskName:  taskName,
 			AXState:   "TASK_STATE_RUNNING",
 			UIState:   "Running",
-			Component: "ate-registry",
+			Component: "ax-pool",
 			Source:    "ate-registry",
 			Target:    "ax-pool",
 			Detail:    fmt.Sprintf("Pulling %s image", profileKey),
