@@ -514,18 +514,18 @@ func (r *axRunner) emitIngress(runID, taskName, ingressDetail, agentLabel string
 	r.emit(runID, RunEvent{
 		AXState:   "TASK_STATE_RUNNING",
 		UIState:   "Running",
-		Component: "ate-idp-server",
-		Source:    "ate-idp-server",
-		Target:    "atenet-router",
-		Detail:    "SPIFFE mTLS identity verified",
-	})
-	r.emit(runID, RunEvent{
-		AXState:   "TASK_STATE_RUNNING",
-		UIState:   "Running",
 		Component: "atenet-router",
 		Source:    "ax-facade",
 		Target:    "atenet-router",
 		Detail:    ingressDetail,
+	})
+	r.emit(runID, RunEvent{
+		AXState:   "TASK_STATE_RUNNING",
+		UIState:   "Running",
+		Component: "ate-idp-server",
+		Source:    "ate-idp-server",
+		Target:    "atenet-router",
+		Detail:    "SPIFFE mTLS identity verified",
 	})
 	r.emit(runID, RunEvent{
 		AXState:   "TASK_STATE_RUNNING",

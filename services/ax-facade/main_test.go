@@ -542,6 +542,15 @@ func TestAXRunnerIngressEgressOrdering(t *testing.T) {
 	if len(evs) != 4 {
 		t.Fatalf("expected 4 ingress events (plus executing) in dry-run, got %d", len(evs))
 	}
+	if evs[0].Source != "ax-facade" || evs[0].Target != "atenet-router" {
+		t.Fatalf("expected ax-facade->atenet-router at index 0, got %+v", evs[0])
+	}
+	if evs[1].Source != "ate-idp-server" || evs[1].Target != "atenet-router" {
+		t.Fatalf("expected ate-idp-server->atenet-router at index 1, got %+v", evs[1])
+	}
+	if evs[2].Source != "atenet-router" || evs[2].Target != "ax-pool" {
+		t.Fatalf("expected atenet-router->ax-pool at index 2, got %+v", evs[2])
+	}
 	if evs[3].Component != "ax-pool" || !strings.Contains(evs[3].Detail, "Executing writer in gVisor") {
 		t.Fatalf("expected 4th event to be Executing writer in gVisor, got %+v", evs[3])
 	}
