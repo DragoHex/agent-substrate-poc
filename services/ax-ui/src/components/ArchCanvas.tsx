@@ -28,7 +28,8 @@ const NODES: ArchNodeDef[] = [
 ];
 
 const EDGES: Array<{ id: string; d: string; label: string; lx: number; ly: number }> = [
-  { id: 'ax-ui->ax-facade', d: 'M 165 84 L 205 84', label: 'SSE', lx: 185, ly: 76 },
+  { id: 'ax-ui->ax-facade', d: 'M 165 78 L 205 78', label: 'SSE', lx: 185, ly: 70 },
+  { id: 'ax-facade->ax-ui', d: 'M 205 98 L 165 98', label: 'Done', lx: 185, ly: 112 },
   { id: 'ax-facade->ax-server', d: 'M 380 84 L 415 84', label: 'gRPC', lx: 397, ly: 76 },
   { id: 'ax-server->ax-postgres', d: 'M 502 126 L 502 152', label: 'SQL', lx: 520, ly: 143 },
   { id: 'ax-server->ate-api-server', d: 'M 590 104 L 616 104 L 616 286 L 590 286', label: 'Schedule', lx: 616, ly: 204 },
@@ -37,10 +38,14 @@ const EDGES: Array<{ id: string; d: string; label: string; lx: number; ly: numbe
   { id: 'ate-api-server->ax-pool', d: 'M 590 274 L 650 132', label: 'atelet', lx: 632, ly: 214 },
   { id: 'ax-server->ax-pool', d: 'M 590 84 L 650 84', label: 'TaskState', lx: 620, ly: 76 },
   { id: 'ate-registry->ax-pool', d: 'M 910 84 L 885 84', label: 'Pull', lx: 897, ly: 76 },
-  { id: 'ax-facade->atenet-router', d: 'M 292 126 L 292 260', label: 'mTLS', lx: 272, ly: 196 },
-  { id: 'atenet-router->ax-pool', d: 'M 380 284 Q 520 216 650 118', label: 'ateenv', lx: 520, ly: 210 },
-  { id: 'ax-pool->atenet-egress', d: 'M 760 154 L 760 260', label: 'Egress', lx: 785, ly: 204 },
-  { id: 'atenet-egress->llm', d: 'M 870 302 L 910 302', label: 'HTTPS', lx: 890, ly: 294 },
+  { id: 'ax-facade->atenet-router', d: 'M 288 126 L 288 260', label: 'mTLS', lx: 268, ly: 196 },
+  { id: 'atenet-router->ax-facade', d: 'M 310 260 L 310 126', label: 'Output', lx: 330, ly: 196 },
+  { id: 'atenet-router->ax-pool', d: 'M 380 280 Q 516 212 650 116', label: 'ateenv', lx: 516, ly: 204 },
+  { id: 'ax-pool->atenet-router', d: 'M 650 132 Q 530 232 380 298', label: 'Reply', lx: 540, ly: 232 },
+  { id: 'ax-pool->atenet-egress', d: 'M 750 154 L 750 260', label: 'Egress', lx: 726, ly: 204 },
+  { id: 'atenet-egress->ax-pool', d: 'M 774 260 L 774 154', label: 'Resp', lx: 794, ly: 204 },
+  { id: 'atenet-egress->llm', d: 'M 870 292 L 910 292', label: 'HTTPS', lx: 890, ly: 284 },
+  { id: 'llm->atenet-egress', d: 'M 910 314 L 870 314', label: 'LLM', lx: 890, ly: 328 },
   { id: 'ax-facade->rustfs', d: 'M 355 126 L 355 215 L 404 215 L 404 412 L 415 412', label: 'S3', lx: 376, ly: 208 },
   { id: 'rustfs->ax-facade', d: 'M 415 396 L 372 396 L 372 126', label: 'Read', lx: 386, ly: 230 },
   { id: 'rustfs->ate-api-server', d: 'M 490 368 L 490 332', label: 'Restore', lx: 468, ly: 353 },

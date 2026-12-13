@@ -42,6 +42,7 @@ test('demo transport runs full end-to-end flow and persists artifact', async () 
 
   const components = new Set(events.map((e) => e.component));
   for (const required of [
+    'ax-ui',
     'ax-facade',
     'ax-server',
     'ax-postgres',
@@ -56,6 +57,23 @@ test('demo transport runs full end-to-end flow and persists artifact', async () 
   ]) {
     assert.ok(components.has(required), `missing component ${required}`);
   }
+
+  const edges = events.map((e) => `${e.source}->${e.target}`);
+  for (const requiredEdge of [
+    'atenet-egress->llm',
+    'llm->atenet-egress',
+    'atenet-egress->ax-pool',
+    'ax-pool->atenet-router',
+    'atenet-router->ax-facade',
+    'ax-facade->ax-ui',
+  ]) {
+    assert.ok(edges.includes(requiredEdge), `missing return edge ${requiredEdge}`);
+  }
+  const llmIdx = edges.indexOf('atenet-egress->llm');
+  assert.equal(edges[llmIdx + 1], 'llm->atenet-egress');
+  assert.equal(edges[llmIdx + 2], 'atenet-egress->ax-pool');
+  assert.equal(edges[llmIdx + 3], 'ax-pool->atenet-router');
+  assert.equal(edges[llmIdx + 4], 'atenet-router->ax-facade');
 
   const afterArtifacts = await demoListArtifacts();
   assert.equal(afterArtifacts.length, 3);
