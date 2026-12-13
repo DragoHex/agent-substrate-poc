@@ -1,0 +1,20 @@
+# ADK Research Agent AX Task (digest populated by scripts/deploy-agents.sh)
+apiVersion: ax.io/v1alpha1
+kind: Task
+metadata:
+  name: research-task
+  atespace: default
+spec:
+  debug: true
+  gateway:
+    name: research-gw
+  profile:
+    image: "__RESEARCHER_IMAGE__"
+    resources:
+      limits:
+        cpu: "500m"
+        memory: "512Mi"
+  env:
+    - name: OPENROUTER_API_KEY
+      value: placeholder
+  commands: ["sleep", "infinity"]

@@ -1,0 +1,20 @@
+# Pi Writer Agent AX Task (digest populated by scripts/deploy-agents.sh)
+apiVersion: ax.io/v1alpha1
+kind: Task
+metadata:
+  name: writer-task
+  atespace: default
+spec:
+  debug: true
+  gateway:
+    name: writer-gw
+  profile:
+    image: "__WRITER_IMAGE__"
+    resources:
+      limits:
+        cpu: "500m"
+        memory: "512Mi"
+  env:
+    - name: OPENROUTER_API_KEY
+      value: placeholder
+  commands: ["sleep", "infinity"]

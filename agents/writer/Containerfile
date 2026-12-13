@@ -1,0 +1,15 @@
+FROM docker.io/library/node:22-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install -g @mariozechner/pi-coding-agent
+
+WORKDIR /workspace
+COPY agents/writer/.pi /workspace/.pi
+COPY agents/writer/AGENTS.md /workspace/AGENTS.md
+COPY agents/writer/templates /workspace/templates
+COPY agents/writer/run_writer.py /app/run_writer.py
+RUN chmod -R a+rX /workspace/.pi /workspace/templates /app \
+    && mkdir -p /workspace/output && chmod 777 /workspace /workspace/output
+
+CMD ["sleep", "infinity"]
