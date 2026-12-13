@@ -30,11 +30,7 @@ export function App() {
   const [dryRun, setDryRun] = createSignal(!demoMode);
   const [keepWarm, setKeepWarm] = createSignal(true);
   const [speed, setSpeed] = createSignal<SpeedMode>(demoMode ? '0.5x' : '1x');
-  const [theme, setTheme] = createSignal<'light' | 'dark'>(
-    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light',
-  );
+  const [theme, setTheme] = createSignal<'light' | 'dark'>('dark');
   const [trace, setTrace] = createSignal(createInitialTraceState());
   const [messages, setMessages] = createSignal<ChatMessage[]>([
     { id: 'intro', role: 'system', text: 'Select an agent and send a prompt to watch live AX execution.' },
