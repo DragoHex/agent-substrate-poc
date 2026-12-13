@@ -1,0 +1,21 @@
+# Low-pressure Agent Substrate WorkerPool for laptop Minikube + Podman.
+# Uses the official Substrate v1.0.0 ateworker-gvisor image with reduced
+# CPU/memory requests so it fits comfortably inside a 2-CPU / 3200 MiB cluster.
+apiVersion: ate.dev/v1
+kind: WorkerPool
+metadata:
+  name: ax-pool
+  namespace: default
+spec:
+  replicas: 1
+  workerImage: ghcr.io/agent-substrate/substrate/ateworker-gvisor:v1.0.0@sha256:f8987236c6256f58c4b2625e543b43f4ae4bdded6ee6821c03d966effb7c0f17
+  sandboxClasses:
+    - name: gvisor
+  template:
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "256Mi"
+      limits:
+        cpu: "1"
+        memory: "1Gi"

@@ -1,0 +1,24 @@
+# Layer 2 + Layer 4 AX Gateway + Task demonstrating declarative egress control
+# enforced out-of-band by Agent Substrate's atenet-egress proxy.
+apiVersion: ax.io/v1alpha1
+kind: Gateway
+metadata:
+  name: egress-demo
+  atespace: default
+spec:
+  egress:
+    - https:
+        hostnames: ["example.com"]
+---
+apiVersion: ax.io/v1alpha1
+kind: Task
+metadata:
+  name: gateway-demo
+  atespace: default
+spec:
+  debug: true
+  gateway:
+    name: egress-demo
+  profile:
+    image: "ghcr.io/google/ax/ax-runner@sha256:a01acd89df60235eae7675ab9fa7883c6f2e19488745d4c74aa3e6974aadab25"
+  commands: ["sleep", "infinity"]

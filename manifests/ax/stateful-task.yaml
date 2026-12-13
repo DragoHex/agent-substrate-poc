@@ -1,0 +1,12 @@
+# Layer 4 AX Task (ax.io/v1alpha1) demonstrating stateful suspend/resume
+# with debug guest services enabled for `ax ssh`.
+apiVersion: ax.io/v1alpha1
+kind: Task
+metadata:
+  name: stateful-demo
+  atespace: default
+spec:
+  debug: true
+  profile:
+    image: "ghcr.io/google/ax/ax-runner@sha256:a01acd89df60235eae7675ab9fa7883c6f2e19488745d4c74aa3e6974aadab25"
+  commands: ["sleep", "infinity"]
