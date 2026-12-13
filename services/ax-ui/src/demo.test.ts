@@ -77,6 +77,11 @@ test('demo transport runs full end-to-end flow and persists artifact', async () 
   assert.equal(edges[idpIdx + 2], 'ax-pool->ate-registry');
   assert.equal(edges[idpIdx + 3], 'ate-registry->ax-pool');
 
+  const ingressIdx = edges.indexOf('ax-facade->atenet-router');
+  assert.ok(ingressIdx > 0, 'missing ax-facade->atenet-router');
+  assert.equal(edges[ingressIdx + 1], 'ate-idp-server->atenet-router');
+  assert.equal(edges[ingressIdx + 2], 'atenet-router->ax-pool');
+
   const llmIdx = edges.indexOf('atenet-egress->llm');
   assert.equal(edges[llmIdx + 1], 'llm->atenet-egress');
   assert.equal(edges[llmIdx + 2], 'atenet-egress->ax-pool');
