@@ -1,0 +1,22 @@
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*secret*.yaml
+
+# Local POC state & generated outputs
+.poc-state/
+.srl
+artifacts/
+bin/
+
+# Language & build artifacts
+services/ax-ui/node_modules/
+services/ax-ui/dist/
+services/ax-facade/.bin/
+services/ax-facade/ax-facade
+__pycache__/
+*.pyc
+.DS_Store
