@@ -82,6 +82,12 @@ test('demo transport runs full end-to-end flow and persists artifact', async () 
   assert.equal(edges[ingressIdx + 1], 'ate-idp-server->atenet-router');
   assert.equal(edges[ingressIdx + 2], 'atenet-router->ax-pool');
 
+  const lastEv = events[events.length - 1];
+  assert.equal(lastEv.ax_state, 'RUN_STATE_COMPLETED');
+  assert.equal(lastEv.task_name, undefined);
+  const finalActorStates = new Map(events.filter((e) => e.task_name).map((e) => [e.task_name, e.ui_state]));
+  assert.equal(finalActorStates.get('demo-writer-1'), 'Suspended');
+
   const llmIdx = edges.indexOf('atenet-egress->llm');
   assert.equal(edges[llmIdx + 1], 'llm->atenet-egress');
   assert.equal(edges[llmIdx + 2], 'atenet-egress->ax-pool');

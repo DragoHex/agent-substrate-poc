@@ -420,7 +420,6 @@ function buildDemoTimeline(runId: string, req: RunRequest): Array<Omit<RunEvent,
     return taskName;
   };
 
-  let primaryTask = '';
   if (req.agent === 'pipeline') {
     runAgent('researcher');
     const interKey = `${runId}-research.md`;
@@ -444,9 +443,9 @@ function buildDemoTimeline(runId: string, req: RunRequest): Array<Omit<RunEvent,
         duration_ms: 25,
       },
     );
-    primaryTask = runAgent('writer');
+    runAgent('writer');
   } else {
-    primaryTask = runAgent(req.agent);
+    runAgent(req.agent);
   }
 
   const finalKey = `${runId}-${req.agent}.md`;
@@ -461,7 +460,6 @@ function buildDemoTimeline(runId: string, req: RunRequest): Array<Omit<RunEvent,
       duration_ms: 35,
     },
     {
-      task_name: primaryTask,
       ax_state: 'RUN_STATE_COMPLETED',
       ui_state: 'Done',
       component: 'ax-ui',
