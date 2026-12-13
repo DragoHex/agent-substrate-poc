@@ -281,8 +281,8 @@ export function App() {
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               aria-label="Toggle color theme"
             >
-              {theme() === 'dark' ? <IconSun size={14} /> : <IconMoon size={14} />}
-              <span>{theme() === 'dark' ? 'Light' : 'Dark'}</span>
+              {theme() === 'dark' ? <IconMoon size={14} /> : <IconSun size={14} />}
+              <span>{theme() === 'dark' ? 'Dark' : 'Light'}</span>
             </button>
 
             <button
