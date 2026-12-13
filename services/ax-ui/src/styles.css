@@ -1,0 +1,315 @@
+:root {
+  color-scheme: light dark;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text: #0F172A;
+  --text-muted: #475569;
+  --border: #E2E8F0;
+  --state-running: #0369A1;
+  --state-suspended: #B45309;
+  --state-resumed: #6D28D9;
+  --state-done: #047857;
+  --state-error: #B91C1C;
+  --on-running: #FFFFFF;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --text: #E2E8F0;
+    --text-muted: #94A3B8;
+    --border: #334155;
+    --state-running: #38BDF8;
+    --state-suspended: #FBBF24;
+    --state-resumed: #A78BFA;
+    --state-done: #34D399;
+    --state-error: #F87171;
+    --on-running: #0F172A;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text: #0F172A;
+  --text-muted: #475569;
+  --border: #E2E8F0;
+  --state-running: #0369A1;
+  --state-suspended: #B45309;
+  --state-resumed: #6D28D9;
+  --state-done: #047857;
+  --state-error: #B91C1C;
+  --on-running: #FFFFFF;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --text: #E2E8F0;
+  --text-muted: #94A3B8;
+  --border: #334155;
+  --state-running: #38BDF8;
+  --state-suspended: #FBBF24;
+  --state-resumed: #A78BFA;
+  --state-done: #34D399;
+  --state-error: #F87171;
+  --on-running: #0F172A;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 20%;
+  min-width: 250px;
+  height: 100%;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 10px;
+}
+
+.canvas-pane {
+  width: 80%;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--text-muted);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.btn-send {
+  background: var(--state-running);
+  color: var(--on-running);
+  border: 1px solid var(--state-running);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--text-muted);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 4px 0;
+}
+
+.agent-card {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--text-muted);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.agent-card.selected {
+  border: 1.5px solid var(--state-running);
+}
+
+.chat-log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+
+.chat-msg {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.diagram-wrap {
+  flex: 1;
+  position: relative;
+  padding: 12px 16px;
+  overflow: auto;
+}
+
+.arch-svg {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+}
+
+.edge-idle {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  fill: none;
+  opacity: 0.45;
+}
+
+.edge-active {
+  stroke-width: 2.5;
+  fill: none;
+  stroke-dasharray: 8 6;
+  animation: flow-dash 0.7s linear infinite;
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-active {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+.trace-panel {
+  height: 185px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 8px 16px;
+  overflow-y: auto;
+}
+
+.trace-row {
+  display: grid;
+  grid-template-columns: 120px 130px 1fr 90px 70px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.state-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.drawer {
+  position: absolute;
+  top: 49px;
+  right: 0;
+  bottom: 0;
+  width: 380px;
+  max-width: 90%;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 20;
+  overflow-y: auto;
+}
+
+.artifact-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--text-muted);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.artifact-preview {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}

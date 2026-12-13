@@ -1,0 +1,189 @@
+import { For, Show } from 'solid-js';
+import { mapAXStateToVisual, type RunEvent, type TraceState } from '../state';
+import { StateBadge, StateIcon } from './StateBadge';
+
+interface ArchNodeDef {
+  id: string;
+  title: string;
+  subtitle: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const NODES: ArchNodeDef[] = [
+  { id: 'ax-ui', title: 'ax-ui', subtitle: 'SolidJS (:30881)', x: 20, y: 42, w: 145, h: 84 },
+  { id: 'ax-facade', title: 'ax-facade', subtitle: 'REST / SSE (:8080)', x: 205, y: 42, w: 175, h: 84 },
+  { id: 'ax-server', title: 'ax-server', subtitle: 'Control Plane gRPC', x: 415, y: 42, w: 175, h: 84 },
+  { id: 'ax-postgres', title: 'ax-postgres', subtitle: 'Task & Snapshot DB', x: 415, y: 152, w: 175, h: 64 },
+  { id: 'ax-pool', title: 'ax-pool Actor', subtitle: 'gVisor Sandbox', x: 650, y: 42, w: 235, h: 112 },
+  { id: 'ate-registry', title: 'ate-registry', subtitle: 'OCI Images (:5000)', x: 910, y: 42, w: 175, h: 84 },
+  { id: 'atenet-router', title: 'atenet-router', subtitle: 'mTLS :443 Ingress', x: 205, y: 260, w: 175, h: 72 },
+  { id: 'ate-idp-server', title: 'ate-idp-server', subtitle: 'SPIFFE / mTLS Certs', x: 205, y: 368, w: 175, h: 68 },
+  { id: 'ate-api-server', title: 'ate-api-server', subtitle: 'Substrate + atelet', x: 415, y: 260, w: 175, h: 72 },
+  { id: 'rustfs', title: 'rustfs', subtitle: 'Central Artifacts (S3)', x: 415, y: 368, w: 175, h: 68 },
+  { id: 'atenet-egress', title: 'atenet-egress', subtitle: 'MITM + Secret Swap', x: 650, y: 260, w: 220, h: 84 },
+  { id: 'llm', title: 'External LLM API', subtitle: 'OpenRouter / Gemini', x: 910, y: 260, w: 175, h: 84 },
+];
+
+const EDGES: Array<{ id: string; d: string; label: string; lx: number; ly: number }> = [
+  { id: 'ax-ui->ax-facade', d: 'M 165 84 L 205 84', label: 'SSE', lx: 185, ly: 76 },
+  { id: 'ax-facade->ax-server', d: 'M 380 84 L 415 84', label: 'gRPC', lx: 397, ly: 76 },
+  { id: 'ax-server->ax-postgres', d: 'M 502 126 L 502 152', label: 'SQL', lx: 520, ly: 143 },
+  { id: 'ax-server->ate-api-server', d: 'M 590 104 L 616 104 L 616 286 L 590 286', label: 'Schedule', lx: 616, ly: 204 },
+  { id: 'ate-idp-server->ate-api-server', d: 'M 380 392 L 396 392 L 396 308 L 415 308', label: 'JWT / CA', lx: 396, ly: 350 },
+  { id: 'ate-idp-server->atenet-router', d: 'M 292 368 L 292 332', label: 'SPIFFE', lx: 270, ly: 354 },
+  { id: 'ate-api-server->ax-pool', d: 'M 590 274 L 650 132', label: 'atelet', lx: 632, ly: 214 },
+  { id: 'ax-server->ax-pool', d: 'M 590 84 L 650 84', label: 'TaskState', lx: 620, ly: 76 },
+  { id: 'ate-registry->ax-pool', d: 'M 910 84 L 885 84', label: 'Pull', lx: 897, ly: 76 },
+  { id: 'ax-facade->atenet-router', d: 'M 292 126 L 292 260', label: 'mTLS', lx: 272, ly: 196 },
+  { id: 'atenet-router->ax-pool', d: 'M 380 284 Q 520 216 650 118', label: 'ateenv', lx: 520, ly: 210 },
+  { id: 'ax-pool->atenet-egress', d: 'M 760 154 L 760 260', label: 'Egress', lx: 785, ly: 204 },
+  { id: 'atenet-egress->llm', d: 'M 870 302 L 910 302', label: 'HTTPS', lx: 890, ly: 294 },
+  { id: 'ax-facade->rustfs', d: 'M 355 126 L 355 215 L 404 215 L 404 412 L 415 412', label: 'S3', lx: 376, ly: 208 },
+  { id: 'rustfs->ax-facade', d: 'M 415 396 L 372 396 L 372 126', label: 'Read', lx: 386, ly: 230 },
+  { id: 'rustfs->ate-api-server', d: 'M 490 368 L 490 332', label: 'Restore', lx: 468, ly: 353 },
+  { id: 'ate-api-server->rustfs', d: 'M 514 332 L 514 368', label: 'Snapshot', lx: 538, ly: 353 },
+  { id: 'ax-pool->ax-facade', d: 'M 650 106 L 380 106', label: 'Output', lx: 515, ly: 100 },
+];
+
+function latestEventFor(trace: TraceState, id: string): RunEvent | undefined {
+  const list = trace.nodeHistory[id];
+  return list && list.length > 0 ? list[list.length - 1] : undefined;
+}
+
+export function ArchCanvas(props: { trace: TraceState; warmTaskName: string | null }) {
+  const activeVisual = () => {
+    const activeComp = props.trace.activeComponent;
+    if (!activeComp) return mapAXStateToVisual('');
+    const ev = latestEventFor(props.trace, activeComp);
+    return mapAXStateToVisual(ev?.ax_state ?? '');
+  };
+
+  return (
+    <div style={{ display: 'flex', 'flex-direction': 'column', flex: 1, overflow: 'hidden' }}>
+      <div class="diagram-wrap">
+        <svg class="arch-svg" viewBox="0 0 1120 462" role="img" aria-label="Live AX Architecture">
+          {/* Decorative trust-boundary boxes using --border only */}
+          <rect x="190" y="16" width="415" height="210" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
+          <text x="200" y="31" fill="var(--text-muted)" font-size="11">ax-system (Control Plane)</text>
+
+          <rect x="635" y="16" width="465" height="210" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
+          <text x="645" y="31" fill="var(--text-muted)" font-size="11">default (gVisor Pool &amp; OCI Registry)</text>
+
+          <rect x="190" y="234" width="695" height="214" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
+          <text x="200" y="249" fill="var(--text-muted)" font-size="11">ate-system (Substrate Control Plane, mTLS Ingress, Zero-Secret Egress &amp; RustFS)</text>
+
+          <For each={EDGES}>
+            {(edge) => {
+              const isActive = () => props.trace.activeEdge === edge.id;
+              return (
+                <g>
+                  <path
+                    d={edge.d}
+                    class={isActive() ? 'edge-active' : 'edge-idle'}
+                    style={isActive() ? { stroke: activeVisual().colorVar } : undefined}
+                  />
+                  <text x={edge.lx} y={edge.ly} text-anchor="middle" fill="var(--text-muted)" font-size="10">
+                    {edge.label}
+                  </text>
+                </g>
+              );
+            }}
+          </For>
+
+          <For each={NODES}>
+            {(node) => {
+              const ev = () => latestEventFor(props.trace, node.id);
+              const spec = () => mapAXStateToVisual(ev()?.ax_state ?? '');
+              const trail = () => props.trace.nodeHistory[node.id] ?? [];
+              return (
+                <foreignObject x={node.x} y={node.y} width={node.w} height={node.h}>
+                  <div
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      background: 'var(--surface)',
+                      color: 'var(--text)',
+                      'border-radius': '8px',
+                      padding: '8px 10px',
+                      border: `${spec().borderWidth} ${spec().borderStyle} ${spec().colorVar}`,
+                      display: 'flex',
+                      'flex-direction': 'column',
+                      'justify-content': 'space-between',
+                    }}
+                  >
+                    <div style={{ display: 'flex', 'justify-content': 'space-between', 'align-items': 'center' }}>
+                      <strong style={{ 'font-size': '13px' }}>{node.title}</strong>
+                      <StateIcon spec={spec()} size={15} />
+                    </div>
+                    <div class="muted">
+                      {node.id === 'ax-pool'
+                        ? `${Object.keys(props.trace.actors).length || 0} actor(s) tracked`
+                        : node.subtitle}
+                    </div>
+                    <Show when={node.id === 'ax-pool' && Object.keys(props.trace.actors).length > 0}>
+                      <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '4px' }}>
+                        <For each={Object.values(props.trace.actors)}>
+                          {(actor) => {
+                            const aSpec = mapAXStateToVisual(actor.axState);
+                            return (
+                              <span
+                                class="state-pill"
+                                style={{
+                                  border: `${aSpec.borderWidth} ${aSpec.borderStyle} ${aSpec.colorVar}`,
+                                  padding: '1px 5px',
+                                  'font-size': '10px',
+                                }}
+                              >
+                                <StateIcon spec={aSpec} size={10} />
+                                <span>{actor.taskName}</span>
+                              </span>
+                            );
+                          }}
+                        </For>
+                      </div>
+                    </Show>
+                    <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', 'font-size': '11px' }}>
+                      <span>{spec().label}</span>
+                      <Show when={trail().length > 1}>
+                        <span class="muted">{trail().length} states</span>
+                      </Show>
+                    </div>
+                  </div>
+                </foreignObject>
+              );
+            }}
+          </For>
+        </svg>
+      </div>
+
+      <div class="trace-panel" aria-label="Trace History">
+        <div style={{ display: 'flex', 'justify-content': 'space-between', 'margin-bottom': '6px' }}>
+          <strong>Trace History (non-overwriting)</strong>
+          <span class="muted">{props.trace.history.length} events</span>
+        </div>
+        <Show when={props.trace.history.length === 0}>
+          <div class="muted">Send a prompt in the chat window to observe live AX TaskState transitions.</div>
+        </Show>
+        <For each={[...props.trace.history].reverse()}>
+          {(ev) => {
+            const spec = mapAXStateToVisual(ev.ax_state);
+            return (
+              <div class="trace-row">
+                <StateBadge spec={spec} />
+                <strong>{ev.component}</strong>
+                <span class="muted" style={{ overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }}>
+                  {ev.detail || ev.ax_state}
+                </span>
+                <span class="muted">{new Date(ev.timestamp).toLocaleTimeString()}</span>
+                <span class="muted" style={{ 'text-align': 'right' }}>{ev.duration_ms} ms</span>
+              </div>
+            );
+          }}
+        </For>
+      </div>
+    </div>
+  );
+}

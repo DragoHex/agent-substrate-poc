@@ -1,0 +1,11 @@
+FROM docker.io/library/node:22-alpine AS build
+WORKDIR /app
+COPY services/ax-ui/package.json services/ax-ui/package-lock.json* ./
+RUN npm ci
+COPY services/ax-ui/ ./
+RUN npm run build
+
+FROM docker.io/library/nginx:alpine
+COPY services/ax-ui/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
