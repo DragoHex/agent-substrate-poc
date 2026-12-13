@@ -1,0 +1,5 @@
+FROM docker.io/library/alpine:3.21
+RUN apk add --no-cache ca-certificates
+COPY services/ax-facade/.bin/ax-facade /usr/local/bin/ax-facade
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/ax-facade"]
