@@ -5,6 +5,7 @@ import {
   deleteArtifact,
   getArtifactContent,
   getRun,
+  isDemoMode,
   listArtifacts,
   subscribeRunEvents,
   taskLifecycleAction,
@@ -22,10 +23,11 @@ import { ArchCanvas } from './components/ArchCanvas';
 import { ArtifactDrawer } from './components/ArtifactDrawer';
 
 export function App() {
+  const demoMode = isDemoMode();
   const [selectedAgent, setSelectedAgent] = createSignal<'researcher' | 'writer' | 'pipeline'>('writer');
   const [provider, setProvider] = createSignal<'openrouter' | 'google'>('google');
   const [token, setToken] = createSignal('poc-facade-token');
-  const [dryRun, setDryRun] = createSignal(true);
+  const [dryRun, setDryRun] = createSignal(!demoMode);
   const [keepWarm, setKeepWarm] = createSignal(true);
   const [speed, setSpeed] = createSignal<SpeedMode>('1x');
   const [theme, setTheme] = createSignal<'light' | 'dark'>(
@@ -249,12 +251,14 @@ export function App() {
         onSend={handleSend}
         onTaskAction={handleTaskAction}
         onOpenArtifact={openArtifact}
+        demoMode={demoMode}
       />
 
       <main class="canvas-pane">
         <header class="header-bar">
           <div>
             <strong>Agent Substrate + AX Live Flow</strong>
+            {demoMode && <span class="muted" style={{ 'margin-left': '8px' }}>(Static Demo)</span>}
             <span class="muted" style={{ 'margin-left': '10px' }}>
               {currentRunId() ? `run: ${currentRunId()}` : 'idle'}
             </span>

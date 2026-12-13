@@ -1,4 +1,17 @@
 import type { RunEvent } from './state';
+import {
+  demoCreateRun,
+  demoDeleteArtifact,
+  demoGetArtifactContent,
+  demoGetRun,
+  demoListArtifacts,
+  demoSubscribeRunEvents,
+  demoTaskLifecycleAction,
+} from './demo';
+
+export function isDemoMode(): boolean {
+  return import.meta.env?.VITE_DEMO_MODE === 'true';
+}
 
 export interface RunRequest {
   agent: 'researcher' | 'writer' | 'pipeline';
@@ -30,6 +43,7 @@ export interface ArtifactMeta {
 }
 
 export async function createRun(token: string, req: RunRequest): Promise<{ run_id: string }> {
+  if (isDemoMode()) return demoCreateRun(req);
   const res = await fetch('/api/runs', {
     method: 'POST',
     headers: {
@@ -45,6 +59,7 @@ export async function createRun(token: string, req: RunRequest): Promise<{ run_i
 }
 
 export async function getRun(token: string, runId: string): Promise<RunRecord> {
+  if (isDemoMode()) return demoGetRun(runId);
   const res = await fetch(`/api/runs/${encodeURIComponent(runId)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -55,6 +70,7 @@ export async function getRun(token: string, runId: string): Promise<RunRecord> {
 }
 
 export async function listArtifacts(token: string): Promise<ArtifactMeta[]> {
+  if (isDemoMode()) return demoListArtifacts();
   const res = await fetch('/api/artifacts', {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -65,6 +81,7 @@ export async function listArtifacts(token: string): Promise<ArtifactMeta[]> {
 }
 
 export async function getArtifactContent(token: string, key: string): Promise<string> {
+  if (isDemoMode()) return demoGetArtifactContent(key);
   const res = await fetch(`/api/artifacts/${encodeURIComponent(key)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -75,6 +92,7 @@ export async function getArtifactContent(token: string, key: string): Promise<st
 }
 
 export async function deleteArtifact(token: string, key: string): Promise<void> {
+  if (isDemoMode()) return demoDeleteArtifact(key);
   const res = await fetch(`/api/artifacts/${encodeURIComponent(key)}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
@@ -90,6 +108,7 @@ export async function taskLifecycleAction(
   action: 'suspend' | 'resume',
   runId?: string,
 ): Promise<{ task: string; ax_state: string; ui_state: string }> {
+  if (isDemoMode()) return demoTaskLifecycleAction(taskName, action);
   const qs = runId ? `?run_id=${encodeURIComponent(runId)}` : '';
   const res = await fetch(`/api/tasks/${encodeURIComponent(taskName)}/${action}${qs}`, {
     method: 'POST',
@@ -107,6 +126,7 @@ export function subscribeRunEvents(
   onEvent: (ev: RunEvent) => void,
   onError: () => void,
 ): () => void {
+  if (isDemoMode()) return demoSubscribeRunEvents(runId, onEvent);
   const url = `/api/runs/${encodeURIComponent(runId)}/events?token=${encodeURIComponent(token)}`;
   const es = new EventSource(url);
   es.addEventListener('run_event', (msg) => {

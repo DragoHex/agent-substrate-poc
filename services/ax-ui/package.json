@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --test src/state.test.ts"
+    "build:demo": "VITE_DEMO_MODE=true tsc --noEmit && VITE_DEMO_MODE=true vite build",
+    "test": "node --test src/state.test.ts src/demo.test.ts"
   },
   "dependencies": {
     "@tabler/icons-solidjs": "^3.31.0",
