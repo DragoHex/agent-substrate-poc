@@ -334,9 +334,9 @@ func (s *Server) executeRun(runID string, req RunRequest) {
 	s.hub.emit(runID, RunEvent{
 		AXState:   "RUN_STATE_COMPLETED",
 		UIState:   "Done",
-		Component: "ax-facade",
-		Source:    "ax-pool",
-		Target:    "ax-facade",
+		Component: "ax-ui",
+		Source:    "ax-facade",
+		Target:    "ax-ui",
 		Detail:    "Run completed",
 	})
 }
@@ -543,7 +543,7 @@ func (r *axRunner) emitIngress(runID, taskName, ingressDetail, agentLabel string
 	})
 }
 
-func (r *axRunner) emitEgressAndLLM(runID, provider, gateway string, dryRun bool) {
+func (r *axRunner) emitEgressAndLLM(runID, taskName, provider, gateway string, dryRun bool) {
 	if dryRun {
 		return
 	}
@@ -552,6 +552,7 @@ func (r *axRunner) emitEgressAndLLM(runID, provider, gateway string, dryRun bool
 		egressTarget = "generativelanguage.googleapis.com"
 	}
 	r.emit(runID, RunEvent{
+		TaskName:  taskName,
 		AXState:   "TASK_STATE_RUNNING",
 		UIState:   "Running",
 		Component: "atenet-egress",
@@ -560,12 +561,52 @@ func (r *axRunner) emitEgressAndLLM(runID, provider, gateway string, dryRun bool
 		Detail:    fmt.Sprintf("Secret-swapped LLM egress -> %s (%s)", egressTarget, gateway),
 	})
 	r.emit(runID, RunEvent{
+		TaskName:  taskName,
 		AXState:   "TASK_STATE_RUNNING",
 		UIState:   "Running",
 		Component: "llm",
 		Source:    "atenet-egress",
 		Target:    "llm",
 		Detail:    fmt.Sprintf("HTTPS -> %s", egressTarget),
+	})
+	r.emit(runID, RunEvent{
+		TaskName:  taskName,
+		AXState:   "TASK_STATE_RUNNING",
+		UIState:   "Running",
+		Component: "atenet-egress",
+		Source:    "llm",
+		Target:    "atenet-egress",
+		Detail:    fmt.Sprintf("LLM response <- %s", egressTarget),
+	})
+	r.emit(runID, RunEvent{
+		TaskName:  taskName,
+		AXState:   "TASK_STATE_RUNNING",
+		UIState:   "Running",
+		Component: "ax-pool",
+		Source:    "atenet-egress",
+		Target:    "ax-pool",
+		Detail:    fmt.Sprintf("Delivered LLM response -> %s", taskName),
+	})
+}
+
+func (r *axRunner) emitGuestOutputReturn(runID, taskName string) {
+	r.emit(runID, RunEvent{
+		TaskName:  taskName,
+		AXState:   "TASK_STATE_RUNNING",
+		UIState:   "Running",
+		Component: "atenet-router",
+		Source:    "ax-pool",
+		Target:    "atenet-router",
+		Detail:    fmt.Sprintf("mTLS guest output <- %s", taskName),
+	})
+	r.emit(runID, RunEvent{
+		TaskName:  taskName,
+		AXState:   "TASK_STATE_RUNNING",
+		UIState:   "Running",
+		Component: "ax-facade",
+		Source:    "atenet-router",
+		Target:    "ax-facade",
+		Detail:    fmt.Sprintf("Received output from %s", taskName),
 	})
 }
 
@@ -661,8 +702,12 @@ func (r *axRunner) runResearcher(ctx context.Context, runID string, req RunReque
 		if _, err := r.axSSH(ctx, taskName, args...); err != nil {
 			return "", err
 		}
-		r.emitEgressAndLLM(runID, req.Provider, "research-gw", req.DryRun)
-		return r.axSSH(ctx, taskName, "sh", "-c", "cat /workspace/research-package/*.md")
+		r.emitEgressAndLLM(runID, taskName, req.Provider, "research-gw", req.DryRun)
+		out, sshErr := r.axSSH(ctx, taskName, "sh", "-c", "cat /workspace/research-package/*.md")
+		if sshErr == nil {
+			r.emitGuestOutputReturn(runID, taskName)
+		}
+		return out, sshErr
 	})
 }
 
@@ -697,8 +742,12 @@ func (r *axRunner) runWriter(ctx context.Context, runID, sourceMarkdown, provide
 		if _, err := r.axSSH(ctx, taskName, args...); err != nil {
 			return "", err
 		}
-		r.emitEgressAndLLM(runID, provider, "writer-gw", dryRun)
-		return r.axSSH(ctx, taskName, "sh", "-c", fmt.Sprintf("cat %s/*.md", outDir))
+		r.emitEgressAndLLM(runID, taskName, provider, "writer-gw", dryRun)
+		out, sshErr := r.axSSH(ctx, taskName, "sh", "-c", fmt.Sprintf("cat %s/*.md", outDir))
+		if sshErr == nil {
+			r.emitGuestOutputReturn(runID, taskName)
+		}
+		return out, sshErr
 	})
 }
 
@@ -828,6 +877,16 @@ func (r *axRunner) withTask(ctx context.Context, runID, taskName, profileKey str
 			}); err == nil {
 				r.emit(runID, RunEvent{
 					TaskName:  taskName,
+					AXState:   "TASK_STATE_SUSPENDING",
+					UIState:   "Suspended",
+					Component: "ate-api-server",
+					Source:    "ax-server",
+					Target:    "ate-api-server",
+					Detail:    fmt.Sprintf("Suspending %s via substrate API", taskName),
+				})
+				r.emitSnapshotCheckpoint(runID, taskName)
+				r.emit(runID, RunEvent{
+					TaskName:  taskName,
 					AXState:   "TASK_STATE_SUSPENDED",
 					UIState:   "Suspended",
 					Component: "ax-pool",
@@ -835,7 +894,6 @@ func (r *axRunner) withTask(ctx context.Context, runID, taskName, profileKey str
 					Target:    "ax-pool",
 					Detail:    fmt.Sprintf("Suspended warm actor %s", taskName),
 				})
-				r.emitSnapshotCheckpoint(runID, taskName)
 				return
 			}
 		}
@@ -846,9 +904,6 @@ func (r *axRunner) withTask(ctx context.Context, runID, taskName, profileKey str
 		r.emitTaskDeleted(runID, taskName)
 	}()
 
-	if reuse && !needCreate {
-		r.emitSnapshotRestore(runID, taskName)
-	}
 	r.emit(runID, RunEvent{
 		TaskName:  taskName,
 		AXState:   "TASK_STATE_RESUMING",
@@ -858,6 +913,9 @@ func (r *axRunner) withTask(ctx context.Context, runID, taskName, profileKey str
 		Target:    "ate-api-server",
 		Detail:    fmt.Sprintf("Resuming %s via substrate API", taskName),
 	})
+	if reuse && !needCreate {
+		r.emitSnapshotRestore(runID, taskName)
+	}
 	r.emit(runID, RunEvent{
 		TaskName:  taskName,
 		AXState:   "TASK_STATE_RESUMING",

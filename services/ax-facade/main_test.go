@@ -525,8 +525,8 @@ func TestExecuteRunEmitsRunStateCompleted(t *testing.T) {
 
 	events := collectEvents(t, srv.hub, accepted.RunID)
 	last := events[len(events)-1]
-	if last.AXState != "RUN_STATE_COMPLETED" || last.UIState != "Done" || last.Component != "ax-facade" {
-		t.Fatalf("expected terminal RUN_STATE_COMPLETED/Done on ax-facade, got %+v", last)
+	if last.AXState != "RUN_STATE_COMPLETED" || last.UIState != "Done" || last.Component != "ax-ui" || last.Source != "ax-facade" || last.Target != "ax-ui" {
+		t.Fatalf("expected terminal RUN_STATE_COMPLETED/Done on ax-facade->ax-ui, got %+v", last)
 	}
 }
 
@@ -537,7 +537,7 @@ func TestAXRunnerIngressEgressOrdering(t *testing.T) {
 
 	r.emitIngress(runID, "run-ord1-wri", "mTLS :443 seed + exec -> run-ord1-wri", "writer")
 	// Dry-run should emit no egress/llm events.
-	r.emitEgressAndLLM(runID, "google", "writer-gw", true)
+	r.emitEgressAndLLM(runID, "run-ord1-wri", "google", "writer-gw", true)
 	evs := collectEvents(t, hub, runID)
 	if len(evs) != 4 {
 		t.Fatalf("expected 4 ingress events (plus executing) in dry-run, got %d", len(evs))
@@ -546,17 +546,30 @@ func TestAXRunnerIngressEgressOrdering(t *testing.T) {
 		t.Fatalf("expected 4th event to be Executing writer in gVisor, got %+v", evs[3])
 	}
 
-	// Non-dry-run emits atenet-egress then llm after execution.
-	r.emitEgressAndLLM(runID, "google", "writer-gw", false)
+	// Non-dry-run emits atenet-egress -> llm -> atenet-egress -> ax-pool, then guest output return via atenet-router.
+	r.emitEgressAndLLM(runID, "run-ord1-wri", "google", "writer-gw", false)
+	r.emitGuestOutputReturn(runID, "run-ord1-wri")
 	evs = collectEvents(t, hub, runID)
-	if len(evs) != 6 {
-		t.Fatalf("expected 6 events after egress/llm, got %d", len(evs))
+	if len(evs) != 10 {
+		t.Fatalf("expected 10 events after egress/llm + return, got %d", len(evs))
 	}
 	if evs[4].Source != "ax-pool" || evs[4].Target != "atenet-egress" {
 		t.Fatalf("expected ax-pool->atenet-egress at index 4, got %+v", evs[4])
 	}
 	if evs[5].Source != "atenet-egress" || evs[5].Target != "llm" {
 		t.Fatalf("expected atenet-egress->llm at index 5, got %+v", evs[5])
+	}
+	if evs[6].Source != "llm" || evs[6].Target != "atenet-egress" {
+		t.Fatalf("expected llm->atenet-egress at index 6, got %+v", evs[6])
+	}
+	if evs[7].Source != "atenet-egress" || evs[7].Target != "ax-pool" {
+		t.Fatalf("expected atenet-egress->ax-pool at index 7, got %+v", evs[7])
+	}
+	if evs[8].Source != "ax-pool" || evs[8].Target != "atenet-router" {
+		t.Fatalf("expected ax-pool->atenet-router at index 8, got %+v", evs[8])
+	}
+	if evs[9].Source != "atenet-router" || evs[9].Target != "ax-facade" {
+		t.Fatalf("expected atenet-router->ax-facade at index 9, got %+v", evs[9])
 	}
 }
 
