@@ -499,7 +499,7 @@ func (r *axRunner) Run(ctx context.Context, runID string, req RunRequest) (strin
 		seed := fmt.Sprintf("# %s\n\n%s\n", req.Topic, req.Prompt)
 		return r.runWriter(ctx, runID, seed, req.Provider, req.DryRun, req.KeepWarm, req.TaskName)
 	case "pipeline":
-		researchOut, err := r.runResearcher(ctx, runID, req, false, "")
+		researchOut, err := r.runResearcher(ctx, runID, req, req.KeepWarm, "")
 		if err != nil {
 			return "", fmt.Errorf("researcher stage: %w", err)
 		}
