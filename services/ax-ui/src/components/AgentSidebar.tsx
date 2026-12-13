@@ -158,9 +158,15 @@ export function AgentSidebar(props: {
         <textarea
           class="textarea"
           rows={2}
-          placeholder="Ask the agent..."
+          placeholder="Ask the agent... (Cmd/Ctrl+Enter to send)"
           value={prompt()}
           onInput={(e) => setPrompt(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
         />
         <button type="submit" class="btn btn-send">
           <IconSend size={14} />

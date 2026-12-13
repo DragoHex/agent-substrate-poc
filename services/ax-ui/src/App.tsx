@@ -29,7 +29,7 @@ export function App() {
   const [token, setToken] = createSignal('poc-facade-token');
   const [dryRun, setDryRun] = createSignal(!demoMode);
   const [keepWarm, setKeepWarm] = createSignal(true);
-  const [speed, setSpeed] = createSignal<SpeedMode>('1x');
+  const [speed, setSpeed] = createSignal<SpeedMode>(demoMode ? '0.5x' : '1x');
   const [theme, setTheme] = createSignal<'light' | 'dark'>(
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'
