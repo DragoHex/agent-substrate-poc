@@ -24,7 +24,7 @@ import { ArtifactDrawer } from './components/ArtifactDrawer';
 
 export function App() {
   const demoMode = isDemoMode();
-  const [selectedAgent, setSelectedAgent] = createSignal<'researcher' | 'writer' | 'pipeline'>('writer');
+  const [selectedAgent, setSelectedAgent] = createSignal<'researcher' | 'writer' | 'pipeline'>('pipeline');
   const [provider, setProvider] = createSignal<'openrouter' | 'google'>('google');
   const [token, setToken] = createSignal('poc-facade-token');
   const [dryRun, setDryRun] = createSignal(!demoMode);
