@@ -171,6 +171,15 @@ export function applyTraceEvent(prev: TraceState, ev: RunEvent): TraceState {
   };
 }
 
+export function buildTraceState(events: readonly RunEvent[], count = events.length): TraceState {
+  const limit = Math.max(0, Math.min(count, events.length));
+  let state = createInitialTraceState();
+  for (let i = 0; i < limit; i++) {
+    state = applyTraceEvent(state, events[i]);
+  }
+  return state;
+}
+
 export function getHopDelayMs(speed: SpeedMode, prefersReducedMotion: boolean): number {
   if (prefersReducedMotion || speed === 'live') {
     return 0;
