@@ -13,6 +13,7 @@ import {
 } from './api';
 import {
   applyTraceEvent,
+  buildTraceState,
   createInitialTraceState,
   getHopDelayMs,
   type RunEvent,
@@ -45,8 +46,11 @@ export function App() {
   const [selectedArtifact, setSelectedArtifact] = createSignal<string | null>(null);
   const [artifactPreview, setArtifactPreview] = createSignal('');
 
-  const eventQueue: RunEvent[] = [];
+  const [timeline, setTimeline] = createSignal<RunEvent[]>([]);
+  const [cursor, setCursor] = createSignal(0);
+  const [paused, setPaused] = createSignal(false);
   let draining = false;
+  let wakeSleep: (() => void) | null = null;
   let unsubSSE: (() => void) | null = null;
 
   const prefersReducedMotion = () =>
@@ -65,31 +69,121 @@ export function App() {
     }
   };
 
+  const sleepHop = (ms: number) =>
+    new Promise<void>((resolve) => {
+      const timer = setTimeout(() => {
+        wakeSleep = null;
+        resolve();
+      }, ms);
+      wakeSleep = () => {
+        clearTimeout(timer);
+        wakeSleep = null;
+        resolve();
+      };
+    });
+
+  const drainQueue = async () => {
+    if (draining || paused()) return;
+    draining = true;
+    try {
+      while (!paused() && cursor() < timeline().length) {
+        const next = timeline()[cursor()];
+        setCursor((c) => c + 1);
+        setTrace((prev) => applyTraceEvent(prev, next));
+        const delay = getHopDelayMs(speed(), prefersReducedMotion());
+        if (delay > 0 && !paused()) {
+          await sleepHop(delay);
+        }
+      }
+    } finally {
+      draining = false;
+    }
+  };
+
+  const pausePlayback = () => {
+    if (paused()) return;
+    setPaused(true);
+    wakeSleep?.();
+  };
+
+  const resumePlayback = () => {
+    if (!paused()) return;
+    setPaused(false);
+    void drainQueue();
+  };
+
+  const togglePause = () => {
+    if (paused()) {
+      resumePlayback();
+    } else {
+      pausePlayback();
+    }
+  };
+
+  const stepBack = () => {
+    pausePlayback();
+    const cur = cursor();
+    if (cur <= 0) return;
+    const nextCursor = cur - 1;
+    setCursor(nextCursor);
+    setTrace(buildTraceState(timeline(), nextCursor));
+  };
+
+  const stepForward = () => {
+    pausePlayback();
+    const list = timeline();
+    const cur = cursor();
+    if (cur >= list.length) return;
+    const nextCursor = cur + 1;
+    setCursor(nextCursor);
+    setTrace((prev) => applyTraceEvent(prev, list[nextCursor - 1]));
+  };
+
   onMount(() => {
     void refreshArtifacts();
+    if (!demoMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepBack();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepForward();
+      } else if ((e.code === 'Space' || e.key === ' ') && !target?.closest('button')) {
+        e.preventDefault();
+        togglePause();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    onCleanup(() => window.removeEventListener('keydown', onKeyDown));
   });
 
   onCleanup(() => {
+    wakeSleep?.();
     unsubSSE?.();
   });
 
-  const drainQueue = async () => {
-    if (draining) return;
-    draining = true;
-    while (eventQueue.length > 0) {
-      const next = eventQueue.shift()!;
-      setTrace((prev) => applyTraceEvent(prev, next));
-      const delay = getHopDelayMs(speed(), prefersReducedMotion());
-      if (delay > 0) {
-        await new Promise((r) => setTimeout(r, delay));
-      }
-    }
-    draining = false;
-  };
-
   const enqueueEvent = (ev: RunEvent) => {
-    eventQueue.push(ev);
-    void drainQueue();
+    setTimeline((prev) => {
+      if (prev.some((item) => item.run_id === ev.run_id && item.seq === ev.seq)) {
+        return prev;
+      }
+      return [...prev, ev];
+    });
+    if (!paused()) {
+      void drainQueue();
+    }
   };
 
   const openArtifact = async (key: string) => {
@@ -137,6 +231,9 @@ export function App() {
   const handleSend = async (topic: string, prompt: string) => {
     const agent = selectedAgent();
     const reuseTask = keepWarm() && agent !== 'pipeline' ? warmTasks()[agent] : undefined;
+    if (demoMode && paused()) {
+      resumePlayback();
+    }
     setBusy(true);
     setMessages((m) => [...m, { id: String(Date.now()), role: 'user', text: `[${agent}] ${topic}: ${prompt}` }]);
     unsubSSE?.();
@@ -299,7 +396,17 @@ export function App() {
           </div>
         </header>
 
-        <ArchCanvas trace={trace()} warmTaskName={warmTaskName()} />
+        <ArchCanvas
+          trace={trace()}
+          warmTaskName={warmTaskName()}
+          demoMode={demoMode}
+          paused={paused()}
+          stepIndex={cursor()}
+          totalSteps={timeline().length}
+          onTogglePause={togglePause}
+          onStepBack={stepBack}
+          onStepForward={stepForward}
+        />
 
         <ArtifactDrawer
           open={drawerOpen()}

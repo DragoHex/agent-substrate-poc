@@ -1,4 +1,5 @@
 import { For, Show } from 'solid-js';
+import { IconChevronLeft, IconChevronRight, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-solidjs';
 import { mapAXStateToVisual, type RunEvent, type TraceState } from '../state';
 import { StateBadge, StateIcon } from './StateBadge';
 
@@ -58,7 +59,19 @@ function latestEventFor(trace: TraceState, id: string): RunEvent | undefined {
   return list && list.length > 0 ? list[list.length - 1] : undefined;
 }
 
-export function ArchCanvas(props: { trace: TraceState; warmTaskName: string | null }) {
+export interface ArchCanvasProps {
+  trace: TraceState;
+  warmTaskName: string | null;
+  demoMode?: boolean;
+  paused?: boolean;
+  stepIndex?: number;
+  totalSteps?: number;
+  onTogglePause?: () => void;
+  onStepBack?: () => void;
+  onStepForward?: () => void;
+}
+
+export function ArchCanvas(props: ArchCanvasProps) {
   const activeVisual = () => {
     const activeComp = props.trace.activeComponent;
     if (!activeComp) return mapAXStateToVisual('');
@@ -162,6 +175,43 @@ export function ArchCanvas(props: { trace: TraceState; warmTaskName: string | nu
             }}
           </For>
         </svg>
+        <Show when={props.demoMode}>
+          <div class="playback-controls" role="region" aria-label="Flow playback controls">
+            <button
+              type="button"
+              class="btn"
+              onClick={() => props.onTogglePause?.()}
+              aria-label={props.paused ? 'Resume visualiser (Space)' : 'Pause visualiser (Space)'}
+              title={props.paused ? 'Resume visualiser (Space)' : 'Pause visualiser (Space)'}
+            >
+              {props.paused ? <IconPlayerPlay size={14} /> : <IconPlayerPause size={14} />}
+              <span>{props.paused ? 'Resume' : 'Pause'}</span>
+            </button>
+            <button
+              type="button"
+              class="btn"
+              disabled={(props.stepIndex ?? 0) <= 0}
+              onClick={() => props.onStepBack?.()}
+              aria-label="Step backward (Left Arrow)"
+              title="Step backward (Left Arrow)"
+            >
+              <IconChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              class="btn"
+              disabled={(props.stepIndex ?? 0) >= (props.totalSteps ?? 0)}
+              onClick={() => props.onStepForward?.()}
+              aria-label="Step forward (Right Arrow)"
+              title="Step forward (Right Arrow)"
+            >
+              <IconChevronRight size={14} />
+            </button>
+            <span class="muted playback-counter" aria-label="Playback step counter">
+              {props.stepIndex ?? 0} / {props.totalSteps ?? 0}
+            </span>
+          </div>
+        </Show>
       </div>
 
       <div class="trace-panel" aria-label="Trace History">

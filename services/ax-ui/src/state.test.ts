@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   applyTraceEvent,
+  buildTraceState,
   createInitialTraceState,
   getHopDelayMs,
   mapAXStateToVisual,
@@ -235,4 +236,62 @@ test('WCAG contrast ratios meet >= 4.5:1 for text and >= 3:1 for state borders/i
       assert.ok(contrastRatio(t[key], t.surface) >= 3.0, `${mode} ${key} on surface >= 3:1`);
     }
   }
+});
+
+test('buildTraceState reconstructs exact trace at any step cursor and clamps bounds', () => {
+  const events: RunEvent[] = [
+    {
+      seq: 1,
+      run_id: 'r1',
+      ax_state: 'TASK_STATE_RUNNING',
+      ui_state: 'Running',
+      component: 'ax-facade',
+      source: 'ax-ui',
+      target: 'ax-facade',
+      timestamp: '2026-12-13T10:00:00Z',
+      duration_ms: 5,
+    },
+    {
+      seq: 2,
+      run_id: 'r1',
+      task_name: 'run-r1-res',
+      ax_state: 'TASK_STATE_RUNNING',
+      ui_state: 'Running',
+      component: 'ax-pool',
+      source: 'ax-server',
+      target: 'ax-pool',
+      timestamp: '2026-12-13T10:00:01Z',
+      duration_ms: 10,
+    },
+    {
+      seq: 3,
+      run_id: 'r1',
+      task_name: 'run-r1-res',
+      ax_state: 'TASK_STATE_SUSPENDED',
+      ui_state: 'Suspended',
+      component: 'ax-pool',
+      source: 'ax-server',
+      target: 'ax-pool',
+      timestamp: '2026-12-13T10:00:02Z',
+      duration_ms: 15,
+    },
+  ];
+
+  const empty = buildTraceState(events, 0);
+  assert.equal(empty.history.length, 0);
+  assert.equal(empty.activeEdge, null);
+  assert.equal(Object.keys(empty.actors).length, 0);
+
+  const clampedNeg = buildTraceState(events, -3);
+  assert.deepEqual(clampedNeg, empty);
+
+  const stepTwo = buildTraceState(events, 2);
+  assert.equal(stepTwo.history.length, 2);
+  assert.equal(stepTwo.activeEdge, 'ax-server->ax-pool');
+  assert.equal(stepTwo.actors['run-r1-res'].uiState, 'Running');
+  assert.equal(stepTwo.nodeHistory['ax-pool'].length, 1);
+
+  const full = buildTraceState(events, 99);
+  assert.equal(full.history.length, 3);
+  assert.equal(full.actors['run-r1-res'].uiState, 'Suspended');
 });
