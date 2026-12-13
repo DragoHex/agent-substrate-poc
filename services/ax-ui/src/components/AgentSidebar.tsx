@@ -72,25 +72,6 @@ export function AgentSidebar(props: {
               <option value="google">Google Gemini (gemini-3.5-flash-lite)</option>
             </select>
           </label>
-          <Show when={!props.demoMode}>
-            <label class="muted">
-              Bearer Token
-              <input
-                class="input"
-                type="password"
-                value={props.token}
-                onInput={(e) => props.onTokenChange(e.currentTarget.value)}
-              />
-            </label>
-            <label style={{ display: 'flex', 'align-items': 'center', gap: '6px', 'font-size': '12px' }}>
-              <input
-                type="checkbox"
-                checked={props.dryRun}
-                onChange={(e) => props.onDryRunChange(e.currentTarget.checked)}
-              />
-              <span>dry_run (no external LLM)</span>
-            </label>
-          </Show>
           <label style={{ display: 'flex', 'align-items': 'center', gap: '6px', 'font-size': '12px' }}>
             <input
               type="checkbox"

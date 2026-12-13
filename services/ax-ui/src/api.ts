@@ -10,7 +10,7 @@ import {
 } from './demo';
 
 export function isDemoMode(): boolean {
-  return import.meta.env?.VITE_DEMO_MODE === 'true';
+  return import.meta.env?.VITE_DEMO_MODE !== 'false';
 }
 
 export interface RunRequest {
