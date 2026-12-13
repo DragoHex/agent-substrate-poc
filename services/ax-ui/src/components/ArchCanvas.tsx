@@ -19,13 +19,13 @@ const NODES: ArchNodeDef[] = [
   { id: 'ax-server', title: 'ax-server', subtitle: 'Control Plane gRPC', x: 415, y: 42, w: 175, h: 84 },
   { id: 'ax-postgres', title: 'ax-postgres', subtitle: 'Task & Snapshot DB', x: 415, y: 152, w: 175, h: 64 },
   { id: 'ax-pool', title: 'ax-pool Actor', subtitle: 'gVisor Sandbox', x: 650, y: 42, w: 235, h: 112 },
-  { id: 'ate-registry', title: 'ate-registry', subtitle: 'OCI Images (:5000)', x: 910, y: 42, w: 175, h: 84 },
+  { id: 'ate-registry', title: 'ate-registry', subtitle: 'OCI Images (:5000)', x: 935, y: 42, w: 175, h: 84 },
   { id: 'atenet-router', title: 'atenet-router', subtitle: 'mTLS :443 Ingress', x: 205, y: 260, w: 175, h: 72 },
   { id: 'ate-idp-server', title: 'ate-idp-server', subtitle: 'SPIFFE / mTLS Certs', x: 205, y: 368, w: 175, h: 68 },
   { id: 'ate-api-server', title: 'ate-api-server', subtitle: 'Substrate + atelet', x: 415, y: 260, w: 175, h: 72 },
   { id: 'rustfs', title: 'rustfs', subtitle: 'Central Artifacts (S3)', x: 415, y: 368, w: 175, h: 68 },
   { id: 'atenet-egress', title: 'atenet-egress', subtitle: 'MITM + Secret Swap', x: 650, y: 260, w: 220, h: 84 },
-  { id: 'llm', title: 'External LLM API', subtitle: 'OpenRouter / Gemini', x: 910, y: 260, w: 175, h: 84 },
+  { id: 'llm', title: 'External LLM API', subtitle: 'OpenRouter / Gemini', x: 935, y: 260, w: 175, h: 84 },
 ];
 
 const EDGES: Array<{ id: string; d: string; label: string; lx: number; ly: number }> = [
@@ -38,16 +38,16 @@ const EDGES: Array<{ id: string; d: string; label: string; lx: number; ly: numbe
   { id: 'ate-idp-server->atenet-router', d: 'M 292 368 L 292 332', label: 'SPIFFE', lx: 270, ly: 354 },
   { id: 'ate-api-server->ax-pool', d: 'M 590 274 L 650 132', label: 'atelet', lx: 632, ly: 214 },
   { id: 'ax-server->ax-pool', d: 'M 590 84 L 650 84', label: 'TaskState', lx: 620, ly: 76 },
-  { id: 'ax-pool->ate-registry', d: 'M 885 74 L 910 74', label: 'Fetch', lx: 897, ly: 66 },
-  { id: 'ate-registry->ax-pool', d: 'M 910 96 L 885 96', label: 'Pull', lx: 897, ly: 110 },
+  { id: 'ax-pool->ate-registry', d: 'M 885 74 L 935 74', label: 'Fetch', lx: 910, ly: 66 },
+  { id: 'ate-registry->ax-pool', d: 'M 935 96 L 885 96', label: 'Pull', lx: 910, ly: 110 },
   { id: 'ax-facade->atenet-router', d: 'M 288 126 L 288 260', label: 'mTLS', lx: 268, ly: 196 },
   { id: 'atenet-router->ax-facade', d: 'M 310 260 L 310 126', label: 'Output', lx: 330, ly: 196 },
   { id: 'atenet-router->ax-pool', d: 'M 380 280 Q 516 212 650 116', label: 'ateenv', lx: 516, ly: 204 },
   { id: 'ax-pool->atenet-router', d: 'M 650 132 Q 530 232 380 298', label: 'Reply', lx: 540, ly: 232 },
   { id: 'ax-pool->atenet-egress', d: 'M 750 154 L 750 260', label: 'Egress', lx: 726, ly: 204 },
   { id: 'atenet-egress->ax-pool', d: 'M 774 260 L 774 154', label: 'Resp', lx: 794, ly: 204 },
-  { id: 'atenet-egress->llm', d: 'M 870 292 L 910 292', label: 'HTTPS', lx: 890, ly: 284 },
-  { id: 'llm->atenet-egress', d: 'M 910 314 L 870 314', label: 'LLM', lx: 890, ly: 328 },
+  { id: 'atenet-egress->llm', d: 'M 870 292 L 935 292', label: 'HTTPS', lx: 902, ly: 284 },
+  { id: 'llm->atenet-egress', d: 'M 935 314 L 870 314', label: 'LLM', lx: 902, ly: 328 },
   { id: 'ax-facade->rustfs', d: 'M 355 126 L 355 215 L 404 215 L 404 412 L 415 412', label: 'S3', lx: 376, ly: 208 },
   { id: 'rustfs->ax-facade', d: 'M 415 396 L 372 396 L 372 126', label: 'Read', lx: 386, ly: 230 },
   { id: 'rustfs->ate-api-server', d: 'M 490 368 L 490 332', label: 'Restore', lx: 468, ly: 353 },
@@ -83,12 +83,12 @@ export function ArchCanvas(props: ArchCanvasProps) {
   return (
     <div style={{ display: 'flex', 'flex-direction': 'column', flex: 1, overflow: 'hidden' }}>
       <div class="diagram-wrap">
-        <svg class="arch-svg" viewBox="0 0 1120 462" role="img" aria-label="Live AX Architecture">
+        <svg class="arch-svg" viewBox="0 0 1145 462" role="img" aria-label="Live AX Architecture">
           {/* Decorative trust-boundary boxes using --border only */}
           <rect x="190" y="16" width="415" height="210" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
           <text x="200" y="31" fill="var(--text-muted)" font-size="11">ax-system (Control Plane)</text>
 
-          <rect x="635" y="16" width="465" height="210" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
+          <rect x="635" y="16" width="490" height="210" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
           <text x="645" y="31" fill="var(--text-muted)" font-size="11">default (gVisor Pool &amp; OCI Registry)</text>
 
           <rect x="190" y="234" width="695" height="214" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
