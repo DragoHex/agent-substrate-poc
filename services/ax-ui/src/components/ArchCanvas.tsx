@@ -1,5 +1,15 @@
 import { For, Show, createSignal } from 'solid-js';
-import { IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-solidjs';
+import {
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+  IconChevronUp,
+  IconMinus,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconPlus,
+  IconRefresh,
+} from '@tabler/icons-solidjs';
 import { mapAXStateToVisual, type RunEvent, type TraceState } from '../state';
 import { StateBadge, StateIcon } from './StateBadge';
 
@@ -74,6 +84,62 @@ export interface ArchCanvasProps {
 
 export function ArchCanvas(props: ArchCanvasProps) {
   const [traceOpenMobile, setTraceOpenMobile] = createSignal(false);
+  const [zoom, setZoom] = createSignal(1);
+  const [pan, setPan] = createSignal({ x: 0, y: 0 });
+  const [dragging, setDragging] = createSignal(false);
+
+  const pointers = new Map<number, { x: number; y: number }>();
+  let pinchStart: { dist: number; zoom: number } | null = null;
+
+  const clampZoom = (z: number) => Math.min(3, Math.max(0.5, Number(z.toFixed(2))));
+  const zoomBy = (delta: number) => setZoom((z) => clampZoom(z + delta));
+  const resetView = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
+  const pointerDist = () => {
+    const pts = Array.from(pointers.values());
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+  };
+
+  const canPanZoom = () => (typeof window !== 'undefined' && window.innerWidth <= 768) || zoom() !== 1;
+
+  const onPointerDown = (e: PointerEvent & { currentTarget: HTMLDivElement }) => {
+    if (!canPanZoom()) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      setDragging(true);
+      pinchStart = null;
+    } else if (pointers.size === 2) {
+      setDragging(false);
+      pinchStart = { dist: pointerDist(), zoom: zoom() };
+    }
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 1) {
+      setPan((p) => ({ x: p.x + dx, y: p.y + dy }));
+    } else if (pointers.size === 2 && pinchStart && pinchStart.dist > 0) {
+      const dist = pointerDist();
+      setZoom(clampZoom(pinchStart.zoom * (dist / pinchStart.dist)));
+      setPan((p) => ({ x: p.x + dx * 0.5, y: p.y + dy * 0.5 }));
+    }
+  };
+
+  const onPointerUp = (e: PointerEvent) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchStart = null;
+    if (pointers.size === 0) setDragging(false);
+  };
 
   const activeVisual = () => {
     const activeComp = props.trace.activeComponent;
@@ -85,7 +151,23 @@ export function ArchCanvas(props: ArchCanvasProps) {
   return (
     <div style={{ display: 'flex', 'flex-direction': 'column', flex: 1, overflow: 'hidden' }}>
       <div class="diagram-wrap">
-        <svg class="arch-svg" viewBox="0 0 1145 462" role="img" aria-label="Live AX Architecture">
+        <div
+          class={`diagram-viewport ${dragging() ? 'dragging' : ''}`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <div
+            class="diagram-stage"
+            style={{
+              transform:
+                zoom() === 1 && pan().x === 0 && pan().y === 0
+                  ? undefined
+                  : `translate3d(${pan().x}px, ${pan().y}px, 0) scale(${zoom()})`,
+            }}
+          >
+            <svg class="arch-svg" viewBox="0 0 1145 462" role="img" aria-label="Live AX Architecture">
           {/* Decorative trust-boundary boxes using --border only */}
           <rect x="190" y="16" width="415" height="210" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
           <text x="200" y="31" fill="var(--text-muted)" font-size="11">ax-system (Control Plane)</text>
@@ -177,7 +259,21 @@ export function ArchCanvas(props: ArchCanvasProps) {
               );
             }}
           </For>
-        </svg>
+            </svg>
+          </div>
+        </div>
+        <div class="zoom-controls mobile-only" role="region" aria-label="Visualiser zoom controls">
+          <button type="button" class="btn" onClick={() => zoomBy(-0.25)} aria-label="Zoom out" title="Zoom out">
+            <IconMinus size={14} />
+          </button>
+          <button type="button" class="btn" onClick={resetView} aria-label="Reset zoom and position" title="Reset view">
+            <IconRefresh size={13} />
+            <span class="zoom-readout">{Math.round(zoom() * 100)}%</span>
+          </button>
+          <button type="button" class="btn" onClick={() => zoomBy(0.25)} aria-label="Zoom in" title="Zoom in">
+            <IconPlus size={14} />
+          </button>
+        </div>
         <Show when={props.demoMode}>
           <div class="playback-controls" role="region" aria-label="Flow playback controls">
             <button
