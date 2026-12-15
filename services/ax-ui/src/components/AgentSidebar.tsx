@@ -199,7 +199,7 @@ export function AgentSidebar(props: {
           <textarea
             class="textarea"
             rows={2}
-            placeholder="Ask the agent... (Cmd/Ctrl+Enter to send)"
+            placeholder="Ask the agent..."
             value={prompt()}
             onInput={(e) => setPrompt(e.currentTarget.value)}
             onKeyDown={(e) => {
