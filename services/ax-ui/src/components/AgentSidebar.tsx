@@ -140,7 +140,7 @@ export function AgentSidebar(props: {
 
       <Show when={props.warmTaskName}>
         {(taskName) => (
-          <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px', padding: '8px', border: '1px solid var(--border)', 'border-radius': '6px' }}>
+          <div class="warm-task-box desktop-only">
             <div class="muted">Warm task: {taskName()}</div>
             <div style={{ display: 'flex', gap: '6px' }}>
               <button type="button" class="btn" onClick={() => props.onTaskAction('suspend')}>
