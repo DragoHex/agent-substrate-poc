@@ -88,11 +88,30 @@ export function ArchCanvas(props: ArchCanvasProps) {
   const [pan, setPan] = createSignal({ x: 0, y: 0 });
   const [dragging, setDragging] = createSignal(false);
 
+  let viewportRef: HTMLDivElement | undefined;
   const pointers = new Map<number, { x: number; y: number }>();
   let pinchStart: { dist: number; zoom: number } | null = null;
 
   const clampZoom = (z: number) => Math.min(3, Math.max(0.5, Number(z.toFixed(2))));
-  const zoomBy = (delta: number) => setZoom((z) => clampZoom(z + delta));
+
+  const applyZoom = (next: number) => {
+    const clamped = clampZoom(next);
+    const prev = zoom();
+    if (clamped === prev) return;
+    if (viewportRef) {
+      const rect = viewportRef.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const ratio = clamped / prev;
+      setPan((p) => ({
+        x: cx - (cx - p.x) * ratio,
+        y: cy - (cy - p.y) * ratio,
+      }));
+    }
+    setZoom(clamped);
+  };
+
+  const zoomBy = (delta: number) => applyZoom(zoom() + delta);
   const resetView = () => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
@@ -134,7 +153,7 @@ export function ArchCanvas(props: ArchCanvasProps) {
       setPan((p) => ({ x: p.x + dx, y: p.y + dy }));
     } else if (pointers.size === 2 && pinchStart && pinchStart.dist > 0) {
       const dist = pointerDist();
-      setZoom(clampZoom(pinchStart.zoom * (dist / pinchStart.dist)));
+      applyZoom(pinchStart.zoom * (dist / pinchStart.dist));
       setPan((p) => ({ x: p.x + dx * 0.5, y: p.y + dy * 0.5 }));
     }
   };
@@ -156,6 +175,7 @@ export function ArchCanvas(props: ArchCanvasProps) {
     <div style={{ display: 'flex', 'flex-direction': 'column', flex: 1, overflow: 'hidden' }}>
       <div class="diagram-wrap">
         <div
+          ref={viewportRef}
           class={`diagram-viewport ${dragging() ? 'dragging' : ''}`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -165,10 +185,9 @@ export function ArchCanvas(props: ArchCanvasProps) {
           <div
             class="diagram-stage"
             style={{
-              transform:
-                zoom() === 1 && pan().x === 0 && pan().y === 0
-                  ? undefined
-                  : `translate3d(${pan().x}px, ${pan().y}px, 0) scale(${zoom()})`,
+              width: `${zoom() * 100}%`,
+              height: `${zoom() * 100}%`,
+              transform: pan().x === 0 && pan().y === 0 ? undefined : `translate3d(${pan().x}px, ${pan().y}px, 0)`,
             }}
           >
             <svg class="arch-svg" viewBox="0 0 1145 462" role="img" aria-label="Live AX Architecture">

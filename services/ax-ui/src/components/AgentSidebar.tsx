@@ -48,7 +48,20 @@ export function AgentSidebar(props: {
   return (
     <aside class="sidebar" aria-label="Agents and Chat">
       <div class="sidebar-header" style={{ display: 'flex', 'justify-content': 'space-between', 'align-items': 'center', gap: '6px' }}>
-        <strong class="sidebar-title">Agents</strong>
+        <strong class="sidebar-title desktop-only">Agents</strong>
+        <span class="select-wrap mobile-only">
+          <select
+            class="select select-compact"
+            aria-label="Select agent"
+            value={props.selectedAgent}
+            onChange={(e) => props.onSelectAgent(e.currentTarget.value as 'researcher' | 'writer' | 'pipeline')}
+          >
+            <For each={AGENTS}>
+              {(agent) => <option value={agent.id}>{agent.id}</option>}
+            </For>
+          </select>
+          <IconChevronDown size={14} class="select-chevron" aria-hidden="true" />
+        </span>
         <div style={{ display: 'flex', 'align-items': 'center', gap: '6px' }}>
           <button
             type="button"
@@ -68,13 +81,23 @@ export function AgentSidebar(props: {
             onClick={() => setShowSettings((v) => !v)}
           >
             <IconSettings size={14} />
-            <span>Options</span>
+            <span class="desktop-only">Options</span>
           </button>
         </div>
       </div>
 
       <Show when={showSettings()}>
         <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px', padding: '8px', border: '1px solid var(--border)', 'border-radius': '6px' }}>
+          <label class="muted mobile-only" style={{ 'flex-direction': 'column', 'align-items': 'stretch', gap: '4px' }}>
+            Run Topic
+            <input
+              class="input"
+              aria-label="Run Topic"
+              placeholder="Topic"
+              value={topic()}
+              onInput={(e) => setTopic(e.currentTarget.value)}
+            />
+          </label>
           <label class="muted">
             LLM Provider
             <span class="select-wrap" style={{ display: 'block', width: '100%' }}>
@@ -163,7 +186,7 @@ export function AgentSidebar(props: {
 
       <form onSubmit={submit} class="chat-form">
         <div class="chat-inputs">
-          <label class="chat-topic-row" style={{ display: 'flex', 'align-items': 'center', gap: '6px' }}>
+          <label class="chat-topic-row">
             <span class="muted" style={{ 'white-space': 'nowrap' }}>Topic:</span>
             <input
               class="input"
