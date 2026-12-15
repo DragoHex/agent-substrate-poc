@@ -1,5 +1,5 @@
-import { For, Show } from 'solid-js';
-import { IconChevronLeft, IconChevronRight, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-solidjs';
+import { For, Show, createSignal } from 'solid-js';
+import { IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-solidjs';
 import { mapAXStateToVisual, type RunEvent, type TraceState } from '../state';
 import { StateBadge, StateIcon } from './StateBadge';
 
@@ -73,6 +73,8 @@ export interface ArchCanvasProps {
 }
 
 export function ArchCanvas(props: ArchCanvasProps) {
+  const [traceOpenMobile, setTraceOpenMobile] = createSignal(false);
+
   const activeVisual = () => {
     const activeComp = props.trace.activeComponent;
     if (!activeComp) return mapAXStateToVisual('');
@@ -215,30 +217,43 @@ export function ArchCanvas(props: ArchCanvasProps) {
         </Show>
       </div>
 
-      <div class="trace-panel" aria-label="Trace History">
-        <div style={{ display: 'flex', 'justify-content': 'space-between', 'margin-bottom': '6px' }}>
+      <div class={`trace-panel ${traceOpenMobile() ? 'mobile-open' : ''}`} aria-label="Trace History">
+        <div class="trace-header" style={{ display: 'flex', 'justify-content': 'space-between', 'align-items': 'center', 'margin-bottom': '6px' }}>
           <strong>Trace History (non-overwriting)</strong>
-          <span class="muted">{props.trace.history.length} events</span>
+          <div style={{ display: 'flex', 'align-items': 'center', gap: '6px' }}>
+            <span class="muted">{props.trace.history.length} events</span>
+            <button
+              type="button"
+              class="btn mobile-only"
+              aria-expanded={traceOpenMobile()}
+              aria-label="Toggle trace history"
+              onClick={() => setTraceOpenMobile((v) => !v)}
+            >
+              {traceOpenMobile() ? <IconChevronDown size={14} /> : <IconChevronUp size={14} />}
+            </button>
+          </div>
         </div>
-        <Show when={props.trace.history.length === 0}>
-          <div class="muted">Send a prompt in the chat window to observe live AX TaskState transitions.</div>
-        </Show>
-        <For each={[...props.trace.history].reverse()}>
-          {(ev) => {
-            const spec = mapAXStateToVisual(ev.ax_state);
-            return (
-              <div class="trace-row">
-                <StateBadge spec={spec} />
-                <strong>{ev.component}</strong>
-                <span class="muted" style={{ overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }}>
-                  {ev.detail || ev.ax_state}
-                </span>
-                <span class="muted">{new Date(ev.timestamp).toLocaleTimeString()}</span>
-                <span class="muted" style={{ 'text-align': 'right' }}>{ev.duration_ms} ms</span>
-              </div>
-            );
-          }}
-        </For>
+        <div class="trace-list">
+          <Show when={props.trace.history.length === 0}>
+            <div class="muted">Send a prompt in the chat window to observe live AX TaskState transitions.</div>
+          </Show>
+          <For each={[...props.trace.history].reverse()}>
+            {(ev) => {
+              const spec = mapAXStateToVisual(ev.ax_state);
+              return (
+                <div class="trace-row">
+                  <StateBadge spec={spec} />
+                  <strong>{ev.component}</strong>
+                  <span class="muted" style={{ overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }}>
+                    {ev.detail || ev.ax_state}
+                  </span>
+                  <span class="muted trace-time">{new Date(ev.timestamp).toLocaleTimeString()}</span>
+                  <span class="muted" style={{ 'text-align': 'right' }}>{ev.duration_ms} ms</span>
+                </div>
+              );
+            }}
+          </For>
+        </div>
       </div>
     </div>
   );
