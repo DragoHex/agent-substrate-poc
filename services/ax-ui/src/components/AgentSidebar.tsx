@@ -1,5 +1,5 @@
 import { For, Show, createSignal } from 'solid-js';
-import { IconPlayerPause, IconPlayerPlay, IconSend, IconSettings } from '@tabler/icons-solidjs';
+import { IconChevronDown, IconChevronUp, IconMessage, IconPlayerPause, IconPlayerPlay, IconSend, IconSettings } from '@tabler/icons-solidjs';
 
 export interface ChatMessage {
   id: string;
@@ -36,6 +36,7 @@ export function AgentSidebar(props: {
   const [topic, setTopic] = createSignal('Agent Substrate');
   const [prompt, setPrompt] = createSignal('Explain zero-secret egress');
   const [showSettings, setShowSettings] = createSignal(false);
+  const [showChat, setShowChat] = createSignal(false);
 
   const submit = (e: Event) => {
     e.preventDefault();
@@ -46,17 +47,30 @@ export function AgentSidebar(props: {
 
   return (
     <aside class="sidebar" aria-label="Agents and Chat">
-      <div style={{ display: 'flex', 'justify-content': 'space-between', 'align-items': 'center' }}>
-        <strong>Agents</strong>
-        <button
-          type="button"
-          class="btn"
-          aria-label="Toggle run settings"
-          onClick={() => setShowSettings((v) => !v)}
-        >
-          <IconSettings size={14} />
-          <span>Options</span>
-        </button>
+      <div class="sidebar-header" style={{ display: 'flex', 'justify-content': 'space-between', 'align-items': 'center', gap: '6px' }}>
+        <strong class="sidebar-title">Agents</strong>
+        <div style={{ display: 'flex', 'align-items': 'center', gap: '6px' }}>
+          <button
+            type="button"
+            class="btn mobile-only"
+            aria-expanded={showChat()}
+            aria-label="Toggle chat history"
+            onClick={() => setShowChat((v) => !v)}
+          >
+            <IconMessage size={14} />
+            <span>History ({props.messages.length})</span>
+            {showChat() ? <IconChevronDown size={14} /> : <IconChevronUp size={14} />}
+          </button>
+          <button
+            type="button"
+            class="btn"
+            aria-label="Toggle run settings"
+            onClick={() => setShowSettings((v) => !v)}
+          >
+            <IconSettings size={14} />
+            <span>Options</span>
+          </button>
+        </div>
       </div>
 
       <Show when={showSettings()}>
@@ -102,7 +116,7 @@ export function AgentSidebar(props: {
         </div>
       </Show>
 
-      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px' }}>
+      <div class="sidebar-agents">
         <For each={AGENTS}>
           {(agent) => (
             <button
@@ -111,7 +125,7 @@ export function AgentSidebar(props: {
               onClick={() => props.onSelectAgent(agent.id)}
             >
               <div style={{ 'font-weight': 600 }}>{agent.id}</div>
-              <div class="muted">{agent.desc}</div>
+              <div class="muted agent-desc">{agent.desc}</div>
             </button>
           )}
         </For>
@@ -135,10 +149,10 @@ export function AgentSidebar(props: {
         )}
       </Show>
 
-      <hr class="divider" />
-      <div class="muted">Chat</div>
+      <hr class="divider desktop-only" />
+      <div class="muted desktop-only">Chat</div>
 
-      <div class="chat-log">
+      <div class={`chat-log ${showChat() ? 'mobile-open' : ''}`}>
         <For each={props.messages}>
           {(msg) => (
             <div class="chat-msg">
@@ -163,8 +177,8 @@ export function AgentSidebar(props: {
         </For>
       </div>
 
-      <form onSubmit={submit} style={{ display: 'flex', 'flex-direction': 'column', gap: '6px' }}>
-        <label style={{ display: 'flex', 'align-items': 'center', gap: '6px' }}>
+      <form onSubmit={submit} class="chat-form">
+        <label class="chat-topic-row" style={{ display: 'flex', 'align-items': 'center', gap: '6px' }}>
           <span class="muted" style={{ 'white-space': 'nowrap' }}>Topic:</span>
           <input
             class="input"
@@ -174,23 +188,25 @@ export function AgentSidebar(props: {
             onInput={(e) => setTopic(e.currentTarget.value)}
           />
         </label>
-        <textarea
-          class="textarea"
-          rows={2}
-          placeholder="Ask the agent... (Cmd/Ctrl+Enter to send)"
-          value={prompt()}
-          onInput={(e) => setPrompt(e.currentTarget.value)}
-          onKeyDown={(e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-              e.preventDefault();
-              e.currentTarget.form?.requestSubmit();
-            }
-          }}
-        />
-        <button type="submit" class="btn btn-send">
-          <IconSend size={14} />
-          <span>{props.busy ? 'Send (Active)' : 'Send'}</span>
-        </button>
+        <div class="chat-composer-row">
+          <textarea
+            class="textarea"
+            rows={2}
+            placeholder="Ask the agent... (Cmd/Ctrl+Enter to send)"
+            value={prompt()}
+            onInput={(e) => setPrompt(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+          />
+          <button type="submit" class="btn btn-send">
+            <IconSend size={14} />
+            <span>{props.busy ? 'Send (Active)' : 'Send'}</span>
+          </button>
+        </div>
       </form>
     </aside>
   );

@@ -184,6 +184,32 @@ body,
   border: 1.5px solid var(--state-running);
 }
 
+.sidebar-agents {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-composer-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-only {
+  display: none;
+}
+
+.desktop-only {
+  display: block;
+}
+
 .chat-log {
   flex: 1;
   overflow-y: auto;
@@ -332,4 +358,139 @@ body,
   min-width: 52px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .desktop-only {
+    display: none;
+  }
+
+  .layout {
+    flex-direction: column-reverse;
+    height: 100dvh;
+  }
+
+  .canvas-pane {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    max-height: 48dvh;
+    border-right: 0;
+    padding: 8px 10px;
+    gap: 6px;
+    overflow-y: auto;
+  }
+
+  .sidebar-agents {
+    flex-direction: row;
+  }
+
+  .agent-card {
+    flex: 1;
+    padding: 5px 8px;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  .agent-desc {
+    display: none;
+  }
+
+  .chat-log {
+    display: none;
+  }
+
+  .chat-log.mobile-open {
+    display: flex;
+    flex: none;
+    max-height: 22dvh;
+    min-height: 72px;
+  }
+
+  .chat-composer-row {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .chat-composer-row .textarea {
+    flex: 1;
+    min-height: 36px;
+    height: 38px;
+    resize: none;
+  }
+
+  .header-bar {
+    padding: 8px 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .header-actions {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .diagram-wrap {
+    padding: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .arch-svg {
+    min-width: 720px;
+    min-height: 260px;
+  }
+
+  .playback-controls {
+    right: 8px;
+    bottom: 8px;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+
+  .trace-panel {
+    height: auto;
+    padding: 6px 10px;
+    overflow: hidden;
+  }
+
+  .trace-panel .trace-header {
+    margin-bottom: 0 !important;
+  }
+
+  .trace-panel .trace-list {
+    display: none;
+  }
+
+  .trace-panel.mobile-open .trace-list {
+    display: block;
+    max-height: 130px;
+    overflow-y: auto;
+    margin-top: 6px;
+  }
+
+  .trace-row {
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+  }
+
+  .trace-time {
+    display: none;
+  }
+
+  .drawer {
+    width: 100%;
+    max-width: 100%;
+    top: 0;
+  }
 }
