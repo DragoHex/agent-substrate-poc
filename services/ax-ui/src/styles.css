@@ -220,6 +220,15 @@ body,
   gap: 6px;
 }
 
+.warm-task-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
 .chat-form {
   display: flex;
   flex-direction: column;
@@ -466,7 +475,8 @@ body,
     overflow-y: auto;
   }
 
-  .sidebar-agents {
+  .sidebar-agents,
+  .warm-task-box {
     display: none;
   }
 
@@ -485,7 +495,16 @@ body,
     min-height: 72px;
   }
 
-  .chat-form {
+  .warm-task-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.chat-form {
     flex-direction: row;
     align-items: flex-end;
   }
