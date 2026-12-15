@@ -233,6 +233,12 @@ body,
   min-width: 0;
 }
 
+.chat-topic-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .chat-topic-row .input {
   flex: 1;
   min-width: 0;
@@ -282,8 +288,7 @@ body,
 .diagram-stage {
   width: 100%;
   height: 100%;
-  transform-origin: center center;
-  will-change: transform;
+  transform-origin: 0 0;
 }
 
 .zoom-controls {
@@ -462,17 +467,10 @@ body,
   }
 
   .sidebar-agents {
-    flex-direction: row;
+    display: none;
   }
 
-  .agent-card {
-    flex: 1;
-    padding: 5px 8px;
-    text-align: center;
-    font-size: 12px;
-  }
-
-  .agent-desc {
+  .chat-topic-row {
     display: none;
   }
 
