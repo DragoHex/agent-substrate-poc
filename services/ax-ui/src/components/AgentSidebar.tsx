@@ -162,17 +162,17 @@ export function AgentSidebar(props: {
       </div>
 
       <form onSubmit={submit} class="chat-form">
-        <label class="chat-topic-row" style={{ display: 'flex', 'align-items': 'center', gap: '6px' }}>
-          <span class="muted" style={{ 'white-space': 'nowrap' }}>Topic:</span>
-          <input
-            class="input"
-            aria-label="Topic"
-            placeholder="Topic"
-            value={topic()}
-            onInput={(e) => setTopic(e.currentTarget.value)}
-          />
-        </label>
-        <div class="chat-composer-row">
+        <div class="chat-inputs">
+          <label class="chat-topic-row" style={{ display: 'flex', 'align-items': 'center', gap: '6px' }}>
+            <span class="muted" style={{ 'white-space': 'nowrap' }}>Topic:</span>
+            <input
+              class="input"
+              aria-label="Topic"
+              placeholder="Topic"
+              value={topic()}
+              onInput={(e) => setTopic(e.currentTarget.value)}
+            />
+          </label>
           <textarea
             class="textarea"
             rows={2}
@@ -186,11 +186,11 @@ export function AgentSidebar(props: {
               }
             }}
           />
-          <button type="submit" class="btn btn-send">
-            <IconSend size={14} />
-            <span>{props.busy ? 'Send (Active)' : 'Send'}</span>
-          </button>
         </div>
+        <button type="submit" class="btn btn-send">
+          <IconSend size={14} />
+          <span>{props.busy ? 'Send (Active)' : 'Send'}</span>
+        </button>
       </form>
     </aside>
   );
