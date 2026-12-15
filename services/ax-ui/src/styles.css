@@ -495,16 +495,7 @@ body,
     min-height: 72px;
   }
 
-  .warm-task-box {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-
-.chat-form {
+  .chat-form {
     flex-direction: row;
     align-items: flex-end;
   }
