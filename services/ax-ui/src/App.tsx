@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, onMount } from 'solid-js';
-import { IconFiles, IconMoon, IconSun } from '@tabler/icons-solidjs';
+import { IconChevronDown, IconFiles, IconMoon, IconSun } from '@tabler/icons-solidjs';
 import {
   createRun,
   deleteArtifact,
@@ -360,16 +360,18 @@ export function App() {
           <div class="header-actions">
             <label class="muted" style={{ display: 'inline-flex', 'align-items': 'center', gap: '6px' }}>
               <span>Pace</span>
-              <select
-                class="select"
-                style={{ width: 'auto' }}
-                value={speed()}
-                onChange={(e) => setSpeed(e.currentTarget.value as SpeedMode)}
-              >
-                <option value="1x">1x (700ms)</option>
-                <option value="0.5x">0.5x (1300ms)</option>
-                <option value="live">Live (0ms)</option>
-              </select>
+              <span class="select-wrap">
+                <select
+                  class="select select-compact"
+                  value={speed()}
+                  onChange={(e) => setSpeed(e.currentTarget.value as SpeedMode)}
+                >
+                  <option value="1x">1x (700ms)</option>
+                  <option value="0.5x">0.5x (1300ms)</option>
+                  <option value="live">Live (0ms)</option>
+                </select>
+                <IconChevronDown size={14} class="select-chevron" aria-hidden="true" />
+              </span>
             </label>
 
             <button

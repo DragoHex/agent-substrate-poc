@@ -77,14 +77,17 @@ export function AgentSidebar(props: {
         <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px', padding: '8px', border: '1px solid var(--border)', 'border-radius': '6px' }}>
           <label class="muted">
             LLM Provider
-            <select
-              class="select"
-              value={props.provider}
-              onChange={(e) => props.onProviderChange(e.currentTarget.value as 'openrouter' | 'google')}
-            >
-              <option value="openrouter">OpenRouter (Nemotron Free)</option>
-              <option value="google">Google Gemini (gemini-3.5-flash-lite)</option>
-            </select>
+            <span class="select-wrap" style={{ display: 'block', width: '100%' }}>
+              <select
+                class="select"
+                value={props.provider}
+                onChange={(e) => props.onProviderChange(e.currentTarget.value as 'openrouter' | 'google')}
+              >
+                <option value="openrouter">OpenRouter (Nemotron Free)</option>
+                <option value="google">Google Gemini (gemini-3.5-flash-lite)</option>
+              </select>
+              <IconChevronDown size={14} class="select-chevron" aria-hidden="true" />
+            </span>
           </label>
           <Show when={!props.demoMode}>
             <label class="muted">
