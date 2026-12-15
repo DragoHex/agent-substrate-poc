@@ -577,3 +577,19 @@ body,
     top: 0;
   }
 }
+
+@media (max-width: 480px) {
+  .playback-controls .btn span {
+    display: none;
+  }
+
+  .playback-controls .btn,
+  .zoom-controls .btn {
+    padding: 4px 6px;
+  }
+
+  .playback-counter {
+    min-width: 38px;
+    font-size: 11px;
+  }
+}
