@@ -488,7 +488,11 @@ body,
 
   .chat-form {
     flex-direction: row;
-    align-items: stretch;
+    align-items: flex-end;
+  }
+
+  .chat-form .btn-send {
+    height: 38px;
   }
 
   .chat-inputs {
