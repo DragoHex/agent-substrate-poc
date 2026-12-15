@@ -226,10 +226,16 @@ body,
   gap: 6px;
 }
 
-.chat-composer-row {
+.chat-inputs {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+}
+
+.chat-topic-row .input {
+  flex: 1;
+  min-width: 0;
 }
 
 .mobile-only {
@@ -480,13 +486,16 @@ body,
     min-height: 72px;
   }
 
-  .chat-composer-row {
+  .chat-form {
     flex-direction: row;
     align-items: stretch;
   }
 
-  .chat-composer-row .textarea {
+  .chat-inputs {
     flex: 1;
+  }
+
+  .chat-inputs .textarea {
     min-height: 36px;
     height: 38px;
     resize: none;
