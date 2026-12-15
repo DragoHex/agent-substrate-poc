@@ -104,11 +104,15 @@ export function ArchCanvas(props: ArchCanvasProps) {
     return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
   };
 
-  const canPanZoom = () => (typeof window !== 'undefined' && window.innerWidth <= 768) || zoom() !== 1;
+  const canPanZoom = () =>
+    (typeof window !== 'undefined' &&
+      (window.matchMedia('(max-width: 768px)').matches ||
+        window.matchMedia('(hover: none) and (pointer: coarse)').matches)) ||
+    zoom() !== 1;
 
   const onPointerDown = (e: PointerEvent & { currentTarget: HTMLDivElement }) => {
     if (!canPanZoom()) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
       setDragging(true);
